@@ -49,6 +49,10 @@ jobs:
           TOKEN: ${{ secrets.MONITOR_TOKEN }}
           REPO: ${{ secrets.MONITOR_REPO }}
         run: |
+          if [ -z "$TOKEN" ] || [ -z "$REPO" ]; then
+            echo "::error::Geheimnis MONITOR_TOKEN oder MONITOR_REPO fehlt. Anlegen unter Settings → Secrets and variables → Actions → Reiter Secrets → New repository secret (nicht unter Variables, nicht nur in einer Umgebung)."
+            exit 1
+          fi
           code=$(curl -s -o antwort.txt -w '%{http_code}' -X POST \
             -H "Authorization: Bearer $TOKEN" \
             -H "Accept: application/vnd.github+json" \
