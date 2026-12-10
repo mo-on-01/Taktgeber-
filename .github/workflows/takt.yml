@@ -4,8 +4,8 @@ name: Takt
 # 5–24 Uhr alle 30 Minuten, 0–5 Uhr stündlich (Ortszeit Berlin).
 # Die Wartezeit übernimmt GitHub über die Umgebungen "takt-30" und "takt-60"
 # (Settings → Environments → Wait timer). Warten kostet keine Rechenminuten.
-# Geheimnisse: MONITOR_TOKEN (Zugangsschlüssel, nur Actions für das Monitor-Repo)
-# und MONITOR_REPO (Name des Monitor-Repos).
+# Geheimnisse: MONITORTOKEN (Zugangsschlüssel, nur Actions für das Monitor-Repo)
+# und MONITORREPO (Name des Monitor-Repos).
 
 on:
   workflow_dispatch:
@@ -46,11 +46,11 @@ jobs:
 
       - name: Erfassung im Monitor-Repo anstoßen
         env:
-          TOKEN: ${{ secrets.MONITOR_TOKEN }}
-          REPO: ${{ secrets.MONITOR_REPO }}
+          TOKEN: ${{ secrets.MONITORTOKEN || secrets.MONITOR_TOKEN }}
+          REPO: ${{ secrets.MONITORREPO || secrets.MONITOR_REPO }}
         run: |
           if [ -z "$TOKEN" ] || [ -z "$REPO" ]; then
-            echo "::error::Geheimnis MONITOR_TOKEN oder MONITOR_REPO fehlt. Anlegen unter Settings → Secrets and variables → Actions → Reiter Secrets → New repository secret (nicht unter Variables, nicht nur in einer Umgebung)."
+            echo "::error::Geheimnis MONITORTOKEN oder MONITORREPO fehlt. Anlegen unter Settings → Secrets and variables → Actions → Reiter Secrets → New repository secret (nicht unter Variables, nicht nur in einer Umgebung)."
             exit 1
           fi
           code=$(curl -s -o antwort.txt -w '%{http_code}' -X POST \
