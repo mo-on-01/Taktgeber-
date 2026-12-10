@@ -1,0 +1,31 @@
+name: Takt neu starten
+
+# Sicherheitsnetz: Ist die Kette aus "Takt" abgerissen (kein Lauf wartet oder läuft),
+# startet dieser Workflow sie neu. GitHub führt Zeitpläne nicht immer pünktlich aus;
+# das ist hier egal, weil er nur als Ersatz dient.
+
+on:
+  schedule:
+    - cron: "47 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+    steps:
+      - run: |
+          offen=$(gh api "repos/$R/actions/workflows/takt.yml/runs?per_page=20" \
+            --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+          if [ "$offen" -gt 0 ]; then
+            echo "Takt läuft ($offen offen), nichts zu tun."
+            exit 0
+          fi
+          echo "Kein Takt aktiv, starte die Kette neu."
+          gh workflow run takt.yml -R "$R" -f pause=takt-30
